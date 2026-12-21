@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公告之后的五个交易日 · 市场实验 117</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ef;color:#142d34;font:15px/1.6 system-ui,"PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1130px;margin:0 auto;padding:28px 28px 52px}
+header,.row,nav,.stats,.legend,.controls{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap}
+header{border-bottom:1px solid #b5c2c0;padding-bottom:16px;font-size:13px}
+b.logo{letter-spacing:.12em;font-size:12px}b.logo:before{display:inline-block;content:"";background:#08776c;width:18px;height:12px;margin-right:10px;border-radius:0 8px 0 8px}
+nav{gap:22px}a{color:#08675c;text-decoration:none}a:hover{text-decoration:underline}
+h1{font:600 clamp(26px,4vw,42px)/1.22 "Songti SC",serif;margin:14px 0 10px;letter-spacing:.01em}h2{font-size:19px;line-height:1.5;margin:0}p{margin:8px 0}
+.eyebrow{font-size:12px;font-weight:650;color:#05796b;letter-spacing:.09em;margin-top:30px}
+.note,small,footer{color:#51696b;font-size:13px}small{display:block}
+.panel{background:#fffefa;border:1px solid #dae0d9;border-radius:15px;padding:22px 26px;margin:18px 0}
+.controls{justify-content:start;gap:12px 24px}select,button{font:inherit;font-size:14px;min-height:38px;color:inherit;background:white;border:1px solid #bbc9c5;border-radius:7px;padding:7px 10px;cursor:pointer}select{margin-left:7px;max-width:100%}label{font-size:14px}input{accent-color:#08776c;width:16px;height:16px;vertical-align:middle}
+.stats{align-items:flex-start;gap:0;margin:18px 0 26px;padding-top:18px;border-top:1px solid #d9ded8}.stats>div{flex:1;padding-left:18px;border-left:1px solid #d9ded8}.stats>div:first-child{padding-left:0;border:0}.number{font:600 30px/1.4 system-ui;letter-spacing:-.03em}
+.legend{justify-content:start;gap:16px;font-size:13px;margin-top:12px}.dot{display:inline-block;height:3px;width:16px;vertical-align:middle;margin-right:6px}
+#chart{width:100%;display:block;overflow:visible;height:285px}
+#metric{margin-left:0}.box{padding:12px 16px;border-left:3px solid #c08746;background:#fcf5e8;font-size:14px;margin:14px 0 0}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.cols .panel{margin:0}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px;white-space:nowrap}td,th{padding:8px 5px;border-bottom:1px solid #e5e9e4}td:first-child,th:first-child{text-align:left}th{font-size:12px;color:#536b6a;font-weight:500}.scroll{overflow-x:auto;margin:10px 0}
+summary{cursor:pointer;font-weight:600}details{margin-top:18px;font-size:14px}footer{margin-top:22px}
+@media(max-width:760px){main{padding:18px 14px}nav{gap:12px}.panel{padding:16px 14px}.cols{grid-template-columns:1fr}.stats>div{min-width:50%;margin-bottom:12px}.stats>div:nth-child(3){padding:0;border:0}.stats{margin-bottom:10px}.number{font-size:25px}.controls{gap:10px}.legend{gap:12px}select{font-size:13px}td,th{font-size:12px}#chart{height:235px}}
+</style></head><body><main>
+<header><b class="logo">市场模拟研究　/　117</b><nav><a href="../DESIGN.md">研究方案</a><a href="RESULTS.md">实验报告</a><a href="panel.csv">逐日数据 ↗</a></nav></header>
+<div class="eyebrow">全国社会保障基金境内投资新规　·　2026 年 12 月</div>
+<h1>看多评论能促使投资者提前买入吗？</h1>
+<p>主提示下，投票略微放大了评论带来的买入意向差。改写提示后方向反转，证据不足以支持稳定放大。</p>
+<section class="panel">
+<div class="controls"><label>模型<select id="model"><option value="llm">Qwen 主提示</option><option value="reword">Qwen 同义提示</option><option value="sentiment">关键词情绪</option><option value="rule">无新闻规则</option></select></label>
+<label>群体反馈<select id="fb"><option value="1">公开上一轮投票</option><option value="0">关闭投票</option></select></label>
+<label><input type="checkbox" id="extra"> 第 3 日起机构额外下单</label></div>
+<div id="status" class="note"></div>
+<div class="stats" id="stats"></div>
+<div class="row"><h2>五日轨迹 <small>40 个市场的平均值</small></h2>
+<select id="metric" aria-label="指标"><option value="buy">买入意向占比（%）</option><option value="ret">累计收益率（%）</option><option value="belief">预期机构净买入概率（%）</option><option value="imbalance">委托失衡（%）</option><option value="volume">成交份数</option><option value="inst_fill">机构成交份数</option></select></div>
+<div class="legend" id="legend"></div>
+<svg id="chart" role="img" aria-label="五日模拟轨迹，数值见下表"></svg>
+<div id="caption" class="note"></div><div class="scroll" id="numbers"></div>
+<p class="box" id="insight"></p>
+<details><summary>查看投放给各组的原始实验文字</summary><p>A 组不增加材料。B、C 和 D 组共同阅读下文。</p><p id="policy"></p><p id="neutral"></p><p id="optimistic"></p></details>
+</section>
+<div class="cols"><section class="panel"><h2>投票改变了多少买入意向？</h2><p class="note">无额外机构订单。第 2 至 5 日取均值，再计算开投票与关投票时 D−C 的差。单位为百分点。</p><div class="scroll" id="est"></div><small>区间来自对 40 个配对市场重抽 2,000 次，仅反映给定模型和实验材料的随机变化。</small></section>
+<section class="panel"><h2>真实市场回放能有多准？</h2><p class="note">五个留出公告窗口，关闭投票。按模拟与上证综指累计收益的平均绝对差比较，单位为百分点。</p><div class="scroll" id="errors"></div><small>五个窗口均上涨。样本量小，公开消息同时出现，无法从这组对照推断政策造成的收益。</small></section></div>
+<section class="panel"><h2>可以相信哪些结果？</h2><p>100 个普通账户共享四类投资者的模型回答，持仓、现金和交易噪声各异。机构账户初始资金固定。投票由模拟投资者生成，真实市场中没有观测到这份投票。</p><p id="external"></p><p>页面切换的是已完成的配对实验。真实指数仅作参照。模型未接入逐笔机构订单或人类问卷，结果不用于预测入市金额。</p></section>
+<footer>Qwen2.5 7B · 本地离线回放　/　<a href="../data/README.md">三路行情核对</a>　/　<a href="../inputs/history.md">十个历史事件</a>　/　<a href="../survey/index.html">人类实验预演</a></footer>
+</main><script>
+const s=__DATA__;
+const $=id=>document.getElementById(id), num=(x,n=3)=>{let a=Math.abs(x)*10**n,b=Math.floor(a);return (a-b===0.5&&b%2===0?Math.sign(x)*b/10**n:x).toFixed(n)}, sign=x=>(x>0?'+':'')+num(x), names={llm:'Qwen 主提示',reword:'同义提示',rule:'无新闻规则',sentiment:'关键词情绪',zero:'零收益'};
+function matrix(id,header,rows){$(id).innerHTML='<table><thead><tr>'+header.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>'}
+for(let k of ['policy','neutral','optimistic'])$(k).textContent=({policy:'',neutral:'C 组另读　',optimistic:'D 组另读　'})[k]+s.event[k];
+matrix('est',['模型','双差','95% 区间'],Object.entries(s.est).map(([m,e])=>{let v=e.buy_interaction;return [names[m],sign(v.mean),sign(v.low)+' 至 '+sign(v.high)]}));
+matrix('errors',['模型','五日末','五日轨迹'],Object.entries(s.history).map(([m,e])=>[names[m],num(e.error5),num(e.path_mae)]));
+$('external').textContent='以 2025 年起 476 个交易日检验，真实市场的绝对收益与成交量相关系数为 '+num(s.external.real.vol_corr)+'，无新闻模拟为 '+num(s.external.sim.vol_corr)+'。原模拟方向不符。事后让大冲击增加委托量，得到 '+num(s.activity)+'，又偏高。这项修改仍待新样本验证。';
+function render(){
+const m=$('model').value,k=$('metric').value,b=$('fb').value==='1';
+$('extra').disabled=m!=='llm';if(m!=='llm')$('extra').checked=false;
+const x=$('extra').checked;
+$('status').textContent=x?'机构每日最多买入 60 份，实际成交由对手盘决定。':(m==='llm'?'当前机构额外委托为零。':'机构额外下单实验仅在 Qwen 主提示下运行。');
+const arms=['A','B','C','D'],rows=arms.map(a=>s.paths.filter(r=>r.method===m&&r.feedback===b&&r.arm===a&&r.extra===x));
+const avg=(a,key)=>rows[a].slice(1).reduce((t,r)=>t+r[key],0)/4;
+const diff=avg(3,'buy')-avg(2,'buy'),ret=rows[3][4].ret-rows[2][4].ret;
+$('stats').innerHTML=[['C 中性评论 · 买入',num(avg(2,'buy'),2)+'%','第 2–5 日均值'],['D 看多评论 · 买入',num(avg(3,'buy'),2)+'%','第 2–5 日均值'],['意向差 D−C',sign(diff),'百分点'],['五日末收益差 D−C',sign(ret),'百分点']].map(r=>'<div><small>'+r[0]+'</small><div class="number">'+r[1]+'</div><small>'+r[2]+'</small></div>').join('');
+const data=rows.map(a=>a.map(r=>r[k]*(k==='imbalance'?100:1))), colors=['#8a929d','#6766a3','#0b7c75','#d16a28','#152f38'],labels=['A 无消息','B 政策','C 中性','D 看多'];
+if(k==='ret'){data.push(s.actual);labels.push('同期上证综指')}
+$('legend').innerHTML=labels.map((l,i)=>'<span><i class="dot" style="background:'+colors[i]+'"></i>'+l+'</span>').join('');
+let flat=data.flat(),min=Math.min(...flat),max=Math.max(...flat),gap=Math.max((max-min)*.17,.12);
+min-=gap;max+=gap;if(['volume','inst_fill','buy','belief'].includes(k))min=Math.max(0,min);
+let w=$('chart').clientWidth,h=$('chart').clientHeight,X=i=>49+(w-72)*i/4,Y=v=>h-32-(h-58)*(v-min)/(max-min);
+let parts=[];for(let i=0;i<5;i++){let t=min+(max-min)*i/4,y=Y(t);parts.push('<path stroke="#e1e5df" d="M49 '+y+'H'+(w-23)+'"/><text x="42" y="'+(y+4)+'" text-anchor="end">'+num(t,max-min<1?2:1)+'</text><text x="'+X(i)+'" y="'+(h-7)+'" text-anchor="middle">'+s.dates[i].slice(5)+'</text>')}
+data.forEach((a,j)=>{parts.push('<polyline fill="none" points="'+a.map((t,i)=>X(i)+','+Y(t)).join(' ')+'" stroke="'+colors[j]+'" stroke-width="'+(j===2||j===3?2.8:1.7)+'" '+(j===4?'stroke-dasharray="5 5"':'')+'/>');a.forEach((t,i)=>parts.push('<circle cx="'+X(i)+'" cy="'+Y(t)+'" r="3.2" fill="'+colors[j]+'"><title>'+labels[j]+' '+num(t)+'</title></circle>'))});
+$('chart').innerHTML='<g font-size="11" fill="#496162">'+parts.join('')+'</g>';
+matrix('numbers',['情景',...s.dates.map(d=>d.slice(5))],data.map((a,j)=>[labels[j],...a.map(v=>num(v,k==='ret'?3:2))]));
+$('insight').textContent='当前条件下，D 看多评论 · 买入占比'+(Math.abs(diff)<1e-8?'与 C 组相同':('比 C 组'+(diff>0?'高 ':'低 ')+num(Math.abs(diff))+' 个百分点'))+'。这是两组的差值。投票产生的额外差异见下方双差表。';
+$('caption').textContent=k==='ret'?'基期为 12 月 7 日收盘。虚线为同期大盘走势，未输入交易者。':'纵轴按当前数据范围显示。相同路径会重叠。';
+}
+for(let id of ['model','metric','fb','extra'])$(id).onchange=render;window.onresize=render;render();
+</script></body></html>

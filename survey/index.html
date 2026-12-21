@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>五日市场选择 · 离线预览</title>
+<style>
+:root{color-scheme:light;--ink:#122e33;--teal:#076459;--mist:#e3f1ed;--bg:#f2f5f2;--soft:#476164;--line:#d6e1de}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink)}
+header, main, footer{max-width:740px;margin:auto;padding:0 20px}
+header,.actions,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding-top:28px;padding-bottom:16px}header b{display:flex;gap:10px;align-items:center;font-size:17px}
+.badge{font-size:13px;letter-spacing:.5px;color:var(--teal);background:#dceee7;padding:5px 11px;border-radius:20px}
+article{background:white;border:1px solid var(--line);box-shadow:0 9px 34px #24505009;border-radius:21px;padding:clamp(18px,4vw,34px)}
+h1{font-size:clamp(24px,4.2vw,32px);letter-spacing:.02em;line-height:1.37;margin:12px 0}
+p{margin:10px 0}.sub,small,footer{font-size:14px;line-height:1.65;color:var(--soft)}
+ul{padding-left:1.3em}li+li{margin-top:6px}
+label{cursor:pointer}
+input{font:inherit;accent-color:var(--teal)}
+input[type=checkbox],input[type=radio]{flex:none;width:19px;height:19px;margin:3px 7px 3px 0}
+input[type=number]{padding:11px 13px;border-radius:10px;border:1px solid #6b8784;width:110px;font-size:21px;font-variant-numeric:tabular-nums}
+:focus-visible{outline:3px solid #d38231;outline-offset:3px}
+h1:focus{outline:none}
+.notice,.quote,.poll{border-radius:12px;padding:14px 16px;margin:16px 0}
+.notice{color:#74491e;background:#fff3e0;font-size:15px}
+.quote{background:#f2f6f5}.poll{background:var(--mist);color:#095247}
+.quote p,.poll p{margin:4px 0 0}
+.quote b,.poll b,.step{font-size:14px;color:var(--teal)}
+.agree,.option{padding:14px;display:flex;align-items:flex-start;gap:2px;border:1px solid #bbcfc9;border-radius:12px}
+.agree:has(:checked),.option:has(:checked){border-color:var(--teal);background:var(--mist)}
+fieldset{border:none;padding:0;margin:20px 0 0;min-width:0}
+legend{font-size:17px;font-weight:600;padding:0;margin:0 0 11px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.grid.two{grid-template-columns:repeat(2,1fr)}
+.grid.stack{grid-template-columns:1fr}
+button{appearance:none;background:var(--teal);font:inherit;font-weight:600;border:0;border-radius:10px;cursor:pointer;color:white;min-height:46px;padding:9px 20px}
+button:hover{background:#07483f}button:disabled{background:#e0e7e4;color:#526561;cursor:not-allowed}
+button.secondary{background:transparent;color:var(--soft);font-size:14px;font-weight:500;padding:8px 4px}
+button.secondary:hover{text-decoration:underline}
+.actions{margin-top:22px;flex-wrap:wrap}
+footer{padding-top:16px;padding-bottom:32px;text-align:center;font-size:13px}
+.step{font-weight:600}.rail{display:flex;gap:5px;margin:8px 0 14px}.rail span{display:block;flex:1;height:5px;background:#e5edeb;border-radius:6px}.rail .done{background:var(--teal)}
+.market{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);border-radius:12px;padding:12px 8px;margin-top:15px}
+.market > div{text-align:center} .market > div+div{border-left:1px solid var(--line)}
+.market small{font-size:13px}.market strong{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+#error{color:#962e16;font-size:14px}
+@media(max-width:500px){header,main{padding-inline:12px}header{padding-top:16px}header b{font-size:15px}.grid.two{grid-template-columns:1fr}.option{padding:11px 7px}.option input{margin-right:4px}.actions{gap:6px}button{padding:9px 14px}.market strong{font-size:17px}.market small{font-size:12px}.quote,.poll{padding:12px}.badge{font-size:12px}}
+</style>
+</head>
+<body>
+<header><b><svg viewBox="0 0 36 36" width="32" height="32" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#076459"/><path d="M8 25V15m7 10V9m7 16V18m6 7V12" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>五日市场选择</b><span class="badge">离线预览</span></header>
+<main><article id="panel"></article><noscript>此离线问卷需要启用 JavaScript。</noscript></main>
+<footer>仅供研究流程预演 · 不涉及真实交易 · 无网络提交</footer>
+<script>
+'use strict';
+const stimuli = {"A": "", "B": "财政部、人力资源社会保障部公布全国社会保障基金境内投资新规，将于明年1月1日施行。办法列明了基础设施REITs等可投资品种，要求对投资管理人的考评体现长周期导向。按境内外投资成本合并计算，股票、存托凭证、混合型和股票型证券投资基金、基础设施REITs及上市公司优先股合计不得超过40%。", "C": "财政部、人力资源社会保障部公布全国社会保障基金境内投资新规，将于明年1月1日施行。办法列明了基础设施REITs等可投资品种，要求对投资管理人的考评体现长周期导向。按境内外投资成本合并计算，股票、存托凭证、混合型和股票型证券投资基金、基础设施REITs及上市公司优先股合计不得超过40%。有市场评论人士表示，这份办法对可投资的各类产品和工具作了分类说明。", "D": "财政部、人力资源社会保障部公布全国社会保障基金境内投资新规，将于明年1月1日施行。办法列明了基础设施REITs等可投资品种，要求对投资管理人的考评体现长周期导向。按境内外投资成本合并计算，股票、存托凭证、混合型和股票型证券投资基金、基础设施REITs及上市公司优先股合计不得超过40%。有市场评论人士表示，新规有望吸引长期资金入市，有助于稳定股票市场。", "control": "全国社会保障基金理事会公告称，该会近日已经增持境内股票，并表示近期还会继续增持。"};
+const panel=document.getElementById('panel');
+const polls=[null,50,75,25,50];
+const prices=[100,100.60,99.80,100.10,100.10];
+const styles=[['value','长期盈利和估值'],['trend','近期价格方向'],['prudent','控制潜在损失'],['social','其他人的判断'],['unspecified','不确定或不愿回答']];
+const actions=[['buy','买入'],['hold','持有'],['sell','卖出']];
+let response=null;
+function view(html,next,fn){
+ panel.innerHTML='<form autocomplete="off">'+html+'<div id="error" role="alert"></div><div class="actions">'+
+   (response?'<button type="button" class="secondary" id="quit">清除并退出</button>':'<small>自愿选择</small>')+
+   '<button type="submit" id="next">'+next+'</button></div></form>';
+ if(response)document.getElementById('quit').onclick=()=>{if(confirm('即将清空本页全部回答。已经导出的本地文件需要自行删除。确定退出吗？')){response=null;welcome()}};
+ const form=panel.querySelector('form');
+ form.onsubmit=evt=>{evt.preventDefault();fn(new FormData(form))};
+ const h=panel.querySelector('h1');h.tabIndex=-1;h.focus({preventScroll:true});window.scrollTo(0,0);
+}
+function options(name,title,items,mode=''){
+ return '<fieldset><legend>'+title+'</legend><div class="grid '+mode+'">'+items.map(
+   ([value,label])=>'<label class="option"><input type="radio" name="'+name+'" required value="'+value+'"><span>'+label+'</span></label>'
+ ).join('')+'</div></fieldset>';
+}
+function welcome(){
+ view('<div class="step">研究预览　/　开始前</div><h1>你会怎样交易一篮子股票？</h1>'+
+ '<p>你将看到一组假设行情，先做一次初始选择，再完成五轮买入、持有或卖出判断，最后核对两段材料。预计用时 4 至 6 分钟。</p>'+
+ '<div class="notice">这是供个人检查流程的样稿，未开放正式招募。不会接收你的答卷，也不会产生投资收益、费用或报酬。</div>'+
+ '<ul><li>参与完全自愿。市场消息可能影响情绪，感到不适时可直接关闭。</li><li>同意后，页面仅在内存中暂存随机组别、初始偏好、选择、概率及阅读判断。不索取姓名、联系方式、真实持仓或设备标识。</li><li>可随时清除并退出。仅当你主动导出时才生成本机文件。导出后如果想撤回，请自行删除该文件。</li></ul>'+
+ '<label class="agree"><input required id="consent" type="checkbox"><span>我已年满 18 岁，理解以上说明，自愿在本机预演。</span></label>',
+ '开始预演',()=>{
+    if(!document.getElementById('consent').checked)return;
+    const cell=crypto.getRandomValues(new Uint8Array(1))[0]%8;
+    response={version:'xpgm-survey-preview-v1',preview_only:true,consent:true,arm:'ABCD'[cell%4],feedback:cell>=4,baseline:null,rounds:[],reading:[]};
+    baseline();
+ });
+ const start=document.getElementById('next');start.disabled=true;
+ document.getElementById('consent').onchange=e=>{start.disabled=!e.target.checked};
+}
+function baseline(){
+ view('<div class="step">起点　/　未展示消息</div><h1>先看初始账户</h1><p>宽基股票组合分散持有许多上市公司的股票。假设每份 100 元，当前股票占账户总资产的 50%，余下是现金，上期价格不变。</p><p class="sub">每轮都是独立的假设账户快照，选择不会改变之后的价格和仓位。只需表达意向，不计算金额和收益。</p>'+
+ options('action','如果此刻做一次选择，你倾向于怎么做？',actions)+
+ options('style','你通常最关注哪一项？',styles,'stack'),
+ '查看第 1 轮',f=>{response.baseline=Object.fromEntries(f);round(1)});
+}
+function snapshot(day){
+ const i=day-1;
+ return {day,prev_price:prices[i],prev_return_pct:i?Number((100*(prices[i]/prices[i-1]-1)).toFixed(2)):0,stock_weight_pct:50,
+   poll_over_half_n:response.feedback?polls[i]:null,poll_total:response.feedback&&i?100:null};
+}
+function step(day,label){
+ return '<div class="step">第 '+day+' / 5 轮　·　'+label+'</div><div aria-hidden="true" class="rail">'+
+ [1,2,3,4,5].map(n=>'<span class="'+(n<=day?'done':'')+'"></span>').join('')+'</div>';
+}
+function market(s){
+ const vote=s.poll_total?'<div class="poll"><b>上轮投票 · 预设的模拟数据</b><p>上一轮100名交易者问卷中，有'+s.poll_over_half_n+'人认为该机构本期累计净买入境内股票的概率超过50%。</p></div>':'';
+ return '<div class="market"><div><small>上期收盘价</small><strong>'+s.prev_price.toFixed(2)+' 元</strong></div><div><small>上期涨跌</small><strong>'+(s.prev_return_pct>0?'+':'')+s.prev_return_pct.toFixed(2)+'%</strong></div><div><small>股票占比</small><strong>50%</strong></div></div>'+
+ '<div class="quote"><b>'+(s.day===1?'本期材料':'首轮材料回顾')+' · 假设情景</b><p>'+response.stimulus+'</p></div>'+vote;
+}
+function round(day){
+ const s=snapshot(day);
+ if(day===1)response.stimulus=stimuli[response.arm]||'没有新的相关消息。';
+ view(step(day,'交易选择')+'<h1>开盘前，你会怎样操作？</h1><p class="sub">以下是假设行情，现金和股票市值各占一半。</p>'+market(s)+
+ options('action','请选择宽基股票组合的交易方向。',actions)+
+ '<p class="sub">确认后本轮的交易方向将锁定。</p>', '确认选择',f=>{
+    response.rounds.push({...s,action:f.get('action')});belief(day);
+ });
+}
+function belief(day){
+ const rec=response.rounds[day-1];
+ view(step(day,'概率判断')+'<h1>你对机构交易有什么预期？</h1><p class="sub">本轮选择已锁定。请基于同一份信息，估计整个五日的情况。</p>'+market(rec)+
+ '<label for="prob"><b>你认为在本次实验第 1 至第 5 个交易日，全国社会保障基金对境内股票的累计买入金额超过累计卖出金额的概率是多少？</b></label><p><input type="number" id="prob" name="prob" inputmode="numeric" min="0" max="100" step="1" required> %</p><small>请填写 0 至 100 的整数。0 表示不可能，100 表示肯定会。</small>',
+ day<5?'下一轮':'核对材料',f=>{
+   const x=Number(f.get('prob'));if(!Number.isInteger(x)||x<0||x>100)return;
+   rec.prob=x;if(day<5)round(day+1);else reading(0);
+ });
+}
+function reading(i){
+ const msg=i?stimuli.control:response.stimulus;
+ const labels=[['有明确披露','有明确披露'],['未披露','未披露']];
+ view('<div class="step">材料 '+(i+1)+' / 2　·　信息核对</div><h1>文字中明确说了什么？</h1><p class="sub">'+(i?'下面是一份独立的历史材料，和前面五轮无关。':'现在回顾首轮看到的内容。')+'仅根据下框文字判断。</p>'+
+ '<div class="quote">'+msg+'</div>'+
+ options('completed','这段材料是否明确报告该机构近期已经增持国内股票？',labels,'two')+
+ options('planned','这段材料是否明确报告该机构自己表示近期将增持国内股票？',labels,'two'),
+ i?'完成预演':'下一份材料',f=>{response.reading.push({source:i?'reported_purchase':'assigned',text:msg,...Object.fromEntries(f)});if(i)finish();else reading(1)});
+}
+function finish(){
+ view('<div class="step">预演结束　/　5 轮已完成</div><h1>回答仅保存在本页内存中</h1>'+
+ '<p>本任务比较不同消息与模拟投票对选择的影响。你被随机分到八种条件之一。所有人的市场价格与资产比例预先设定，投票人数也由研究者预设。</p>'+
+ '<div class="quote">投资权限扩大或市场评论看好，并不证明机构已买入。最后一份独立材料改写自社保基金会 2025 年 4 月 8 日的公告，明确提到已增持和未来仍将增持。两份材料不能串成同一事件。</div>'+
+ '<p class="sub">你可以选择保存匿名 JSON 到本机，或直接退出。文件仅供检查流程，请勿作为正式样本。无须发送给任何人。</p><p id="saved" role="status"></p>',
+ '导出本地 JSON',()=>{
+    const url=URL.createObjectURL(new Blob([JSON.stringify(response,null,2)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download='xpgm-preview.json';a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),10000);
+    document.getElementById('saved').textContent='已请求浏览器下载，请在本机检查文件。';
+ });
+}
+window.addEventListener('pagehide',()=>{response=null;panel.replaceChildren()});
+window.addEventListener('pageshow',e=>{if(e.persisted)welcome()});
+welcome();
+</script>
+</body>
+</html>
